@@ -1,3 +1,6 @@
 # build outputs
 2_semaphores/charging_station
 *.o
+
+# English version of the guide, kept locally only
+Project1_explained.md

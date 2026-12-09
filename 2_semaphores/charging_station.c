@@ -4,13 +4,13 @@
 ##################################
 */
 /*
- * Operating Systems 2026-2027, 1st project, exercise 2
- * EV charging station with M ports. Every vehicle is a process (fork).
- * The processes share one struct (mmap MAP_SHARED) that holds the two
- * semaphores, the port table and the counters.
+ * Λειτουργικά Συστήματα 2026-2027, 1η εργαστηριακή άσκηση, άσκηση 2
+ * Σταθμός φόρτισης ηλεκτρικών οχημάτων με M θύρες. Κάθε όχημα είναι
+ * μια διεργασία (fork). Οι διεργασίες μοιράζονται μία δομή (mmap MAP_SHARED)
+ * με τους δύο σημαφόρους, τον πίνακα θυρών και τους μετρητές.
  *
- * Compile: gcc -Wall -Wextra -pthread -o charging_station charging_station.c
- * Run:     ./charging_station [M N]     (M ports, N vehicles, default 3 8)
+ * Μεταγλώττιση: gcc -Wall -Wextra -pthread -o charging_station charging_station.c
+ * Εκτέλεση:     ./charging_station [M N]   (M θύρες, N οχήματα, προεπιλογή 3 8)
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,17 +25,17 @@
 #define MAX_PORTS 64
 
 typedef struct {
-    sem_t free_slots;           /* how many ports are free, starts at M */
-    sem_t mutex;                /* protects the fields below, starts at 1 */
-    int occupied[MAX_PORTS];    /* occupied[k] = 1 while port k is in use */
-    int total_charges;          /* charges completed so far */
-    int active_vehicles;        /* vehicles charging right now */
+    sem_t free_slots;           /* πόσες θύρες είναι ελεύθερες, ξεκινά από M */
+    sem_t mutex;                /* προστατεύει τα παρακάτω πεδία, ξεκινά από 1 */
+    int occupied[MAX_PORTS];    /* occupied[k] = 1 όσο η θύρα k είναι σε χρήση */
+    int total_charges;          /* φορτίσεις που έχουν ολοκληρωθεί */
+    int active_vehicles;        /* οχήματα που φορτίζουν τώρα */
 } station_t;
 
-static station_t *st;   /* the shared memory */
-static int M;           /* number of ports */
+static station_t *st;   /* η κοινόχρηστη μνήμη */
+static int M;           /* πλήθος θυρών */
 
-/* down: take one unit, wait if there is none */
+/* down: παίρνει μία μονάδα, περιμένει αν δεν υπάρχει καμία */
 static void down(sem_t *s)
 {
     int rc;
@@ -49,7 +49,7 @@ static void down(sem_t *s)
     }
 }
 
-/* up: give one unit back, this wakes one process that waits on s */
+/* up: επιστρέφει μία μονάδα, ξυπνά μία διεργασία που περιμένει στον s */
 static void up(sem_t *s)
 {
     if (sem_post(s) == -1) {
@@ -58,8 +58,8 @@ static void up(sem_t *s)
     }
 }
 
-/* prints the rest of an event line: port table and counters.
-   Call it only with the mutex held. */
+/* τυπώνει το υπόλοιπο μιας γραμμής γεγονότος: πίνακα θυρών και μετρητές.
+   Καλείται μόνο όταν κρατάμε το mutex. */
 static void print_state(void)
 {
     int i;
@@ -70,14 +70,14 @@ static void print_state(void)
     printf("] ενεργά %d φορτίσεις %d\n", st->active_vehicles, st->total_charges);
 }
 
-/* the code of one vehicle (child process) */
+/* ο κώδικας ενός οχήματος (διεργασία παιδί) */
 static void vehicle(int id, int charge_time)
 {
     int i, k = -1;
 
     printf("Όχημα %2d (pid %d): έφτασε στον σταθμό\n", id, getpid());
 
-    /* is there a free port? if not, block until some vehicle leaves */
+    /* υπάρχει ελεύθερη θύρα; αν όχι, μπλοκάρει μέχρι να φύγει κάποιο όχημα */
     if (sem_trywait(&st->free_slots) == -1) {
         if (errno != EAGAIN && errno != EINTR) {
             perror("sem_trywait");
@@ -87,7 +87,7 @@ static void vehicle(int id, int charge_time)
         down(&st->free_slots);
     }
 
-    /* a port is free for sure now, find which one and take it */
+    /* τώρα σίγουρα υπάρχει ελεύθερη θύρα: βρίσκουμε ποια και την πιάνουμε */
     down(&st->mutex);
     for (i = 0; i < M; i++) {
         if (st->occupied[i] == 0) {
@@ -95,7 +95,7 @@ static void vehicle(int id, int charge_time)
             break;
         }
     }
-    if (k == -1) {      /* cannot happen while free_slots is correct */
+    if (k == -1) {      /* δεν μπορεί να συμβεί όσο ο free_slots είναι σωστός */
         fprintf(stderr, "Όχημα %d: δεν βρέθηκε ελεύθερη θύρα\n", id);
         up(&st->mutex);
         up(&st->free_slots);
@@ -107,10 +107,10 @@ static void vehicle(int id, int charge_time)
     print_state();
     up(&st->mutex);
 
-    /* charging, outside the critical section so the others are not blocked */
+    /* φόρτιση, έξω από την κρίσιμη περιοχή ώστε να μη μπλοκάρονται οι άλλοι */
     sleep(charge_time);
 
-    /* done and paid: free the port and record the charge */
+    /* τέλος και πληρωμή: ελευθερώνουμε τη θύρα και καταγράφουμε τη φόρτιση */
     down(&st->mutex);
     st->occupied[k] = 0;
     st->active_vehicles--;
@@ -119,13 +119,13 @@ static void vehicle(int id, int charge_time)
     print_state();
     up(&st->mutex);
 
-    /* one more free port, wakes one waiting vehicle if there is any */
+    /* μία ελεύθερη θύρα ακόμα, ξυπνά ένα όχημα που περιμένει, αν υπάρχει */
     up(&st->free_slots);
 }
 
 int main(int argc, char *argv[])
 {
-    int n = 8;          /* number of vehicles */
+    int n = 8;          /* πλήθος οχημάτων */
     int i, created = 0, failed = 0, status, charge_time;
     pid_t pid;
 
@@ -142,11 +142,11 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* line buffering: a line is written when it is complete, in one piece,
-       and fork() never copies half written output into the children */
+    /* line buffering: μια γραμμή γράφεται όταν ολοκληρωθεί, ολόκληρη μαζί,
+       και η fork() δεν αντιγράφει ποτέ μισογραμμένη έξοδο στα παιδιά */
     setvbuf(stdout, NULL, _IOLBF, 0);
 
-    /* shared memory: the mapping stays common after fork() */
+    /* κοινόχρηστη μνήμη: η απεικόνιση μένει κοινή μετά τη fork() */
     st = mmap(NULL, sizeof(station_t), PROT_READ | PROT_WRITE,
               MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     if (st == MAP_FAILED) {
@@ -154,7 +154,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* second argument 1 = the semaphore is shared between processes */
+    /* δεύτερο όρισμα 1 = ο σημαφόρος είναι κοινός μεταξύ διεργασιών */
     if (sem_init(&st->free_slots, 1, M) == -1 || sem_init(&st->mutex, 1, 1) == -1) {
         perror("sem_init");
         return 1;
@@ -168,21 +168,21 @@ int main(int argc, char *argv[])
 
     srand(time(NULL));
     for (i = 1; i <= n; i++) {
-        charge_time = 2 + rand() % 4;       /* 2 to 5 seconds */
+        charge_time = 2 + rand() % 4;       /* 2 έως 5 δευτερόλεπτα */
         pid = fork();
         if (pid == -1) {
             perror("fork");
             break;
         }
-        if (pid == 0) {                     /* child = vehicle i */
+        if (pid == 0) {                     /* παιδί = όχημα i */
             vehicle(i, charge_time);
             exit(0);
         }
         created++;
-        sleep(rand() % 2);                  /* next vehicle comes in 0 or 1 s */
+        sleep(rand() % 2);                  /* το επόμενο όχημα έρχεται σε 0 ή 1 s */
     }
 
-    /* the parent waits for all the vehicles */
+    /* ο γονέας περιμένει όλα τα οχήματα */
     for (i = 0; i < created; i++) {
         if (wait(&status) == -1) {
             perror("wait");

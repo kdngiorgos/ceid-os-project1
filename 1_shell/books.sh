@@ -2,26 +2,26 @@
 ##################################
 # Apostolos Karpetas, 1115507
 ##################################
-# Operating Systems 2026-2027, 1st project, exercise 1
-# Book catalog: load, search, edit, view and save a CSV file.
-# Record format: ISBN;Title;Author;Year;Category;Availability;Price
+# Λειτουργικά Συστήματα 2026-2027, 1η εργαστηριακή άσκηση, άσκηση 1
+# Κατάλογος βιβλίων: φόρτωση, αναζήτηση, αλλαγή, προβολή και αποθήκευση αρχείου CSV.
+# Μορφή εγγραφής: ISBN;Τίτλος;Συγγραφέας;Έτος;Κατηγορία;Διαθεσιμότητα;Τιμή
 
 DEFAULT_FILE="books.csv"
 HEADER="ISBN;Τίτλος;Συγγραφέας;Έτος;Κατηγορία;Διαθεσιμότητα;Τιμή"
 FIELD_NAMES=("" "ISBN" "Τίτλος" "Συγγραφέας" "Έτος" "Κατηγορία" "Διαθεσιμότητα" "Τιμή")
 
-CATALOG=""   # temp file with the working copy of the catalog
-TMPFILE=""   # second temp file, used while loading and editing
-LOADED=0     # becomes 1 after a successful load
+CATALOG=""   # προσωρινό αρχείο με το αντίγραφο εργασίας του καταλόγου
+TMPFILE=""   # δεύτερο προσωρινό αρχείο, για τη φόρτωση και την αλλαγή
+LOADED=0     # γίνεται 1 μετά από επιτυχημένη φόρτωση
 
-# [6] remove the temp files and stop
+# [6] διαγραφή των προσωρινών αρχείων και τερματισμός
 cleanup_and_exit() {
     rm -f "$CATALOG" "$TMPFILE"
     echo "Τα προσωρινά αρχεία διαγράφηκαν. Έξοδος."
     exit "${1:-0}"
 }
 
-# options 2-5 need a loaded catalog
+# οι επιλογές 2-5 χρειάζονται φορτωμένο κατάλογο
 check_loaded() {
     if [ "$LOADED" -eq 0 ]; then
         echo "Δεν έχει φορτωθεί κατάλογος. Επιλέξτε πρώτα το [1]."
@@ -29,14 +29,14 @@ check_loaded() {
     fi
 }
 
-# an ISBN has only digits and dashes, with 10 or 13 digits in total
+# ένα ISBN έχει μόνο ψηφία και παύλες, με 10 ή 13 ψηφία συνολικά
 valid_isbn() {
     local digits=${1//-/}
     [[ "$1" =~ ^[0-9]+(-[0-9]+)*$ ]] || return 1
     [ ${#digits} -eq 10 ] || [ ${#digits} -eq 13 ]
 }
 
-# [1] load a catalog file into the working copy
+# [1] φόρτωση αρχείου καταλόγου στο αντίγραφο εργασίας
 load_catalog() {
     local file bad dups count
 
@@ -57,7 +57,7 @@ load_catalog() {
         return 1
     fi
 
-    # copy to the temp file without Windows line endings and empty lines
+    # αντιγραφή στο προσωρινό αρχείο χωρίς τα τέλη γραμμής των Windows και τις κενές γραμμές
     if ! sed -e 's/\r$//' -e '/^[[:space:]]*$/d' "$file" > "$TMPFILE"; then
         echo "Σφάλμα: αποτυχία εγγραφής στο προσωρινό αρχείο."
         return 1
@@ -67,14 +67,14 @@ load_catalog() {
         return 1
     fi
 
-    # every record needs exactly 7 fields and an ISBN
+    # κάθε εγγραφή πρέπει να έχει ακριβώς 7 πεδία και ISBN
     bad=$(awk -F';' 'NF != 7 || $1 == "" { print NR; exit }' "$TMPFILE")
     if [ -n "$bad" ]; then
         echo "Σφάλμα: η εγγραφή $bad δεν έχει τη μορφή $HEADER"
         return 1
     fi
 
-    # every ISBN must appear once
+    # κάθε ISBN πρέπει να εμφανίζεται μία φορά
     dups=$(awk -F';' 'seen[$1]++ == 1 { print $1 }' "$TMPFILE")
     if [ -n "$dups" ]; then
         echo "Σφάλμα: το αρχείο έχει διπλότυπα ISBN:"
@@ -82,7 +82,7 @@ load_catalog() {
         return 1
     fi
 
-    # the file is fine, so now it replaces the current catalog
+    # το αρχείο είναι σωστό, άρα τώρα αντικαθιστά τον τρέχοντα κατάλογο
     if ! cp "$TMPFILE" "$CATALOG"; then
         echo "Σφάλμα: αποτυχία εγγραφής στο προσωρινό αρχείο."
         return 1
@@ -92,7 +92,7 @@ load_catalog() {
     echo "Φορτώθηκαν $count εγγραφές από το '$file'."
 }
 
-# [2] find a book by ISBN and print its fields
+# [2] αναζήτηση βιβλίου με ISBN και εμφάνιση των πεδίων του
 show_book() {
     local isbn
 
@@ -103,7 +103,7 @@ show_book() {
         return 1
     fi
 
-    # (isbn "") makes awk compare the two as text
+    # το (isbn "") κάνει την awk να συγκρίνει τα δύο ως κείμενο
     awk -F';' -v isbn="$isbn" '
         $1 == (isbn "") {
             print "----------------------------------------"
@@ -126,7 +126,7 @@ show_book() {
     fi
 }
 
-# [3] change one field (2-7) of a book
+# [3] αλλαγή ενός πεδίου (2-7) ενός βιβλίου
 update_book() {
     local isbn line choice field old new newrec escaped
 
@@ -137,7 +137,7 @@ update_book() {
         return 1
     fi
 
-    # line number of the record
+    # αριθμός γραμμής της εγγραφής
     line=$(awk -F';' -v isbn="$isbn" '$1 == (isbn "") { print NR; exit }' "$CATALOG")
     if [ -z "$line" ]; then
         echo "Δεν βρέθηκε βιβλίο με ISBN $isbn."
@@ -195,13 +195,13 @@ update_book() {
         return 0
     fi
 
-    # awk builds the new record (the value goes through the environment
-    # so that awk does not change characters like \ in it)
+    # η awk φτιάχνει τη νέα εγγραφή (η τιμή περνά από το περιβάλλον
+    # ώστε η awk να μην αλλάξει χαρακτήρες όπως το \ μέσα της)
     newrec=$(NEWVAL="$new" awk -F';' -v OFS=';' -v n="$line" -v f="$field" \
         'NR == n { $f = ENVIRON["NEWVAL"]; print }' "$CATALOG")
 
-    # sed puts it in place of the old line; \ & | are special in the
-    # replacement part of s|||, so they get a \ in front first
+    # η sed τη βάζει στη θέση της παλιάς γραμμής· τα \ & | είναι ειδικά στο
+    # τμήμα αντικατάστασης του s|||, οπότε πρώτα παίρνουν ένα \ μπροστά
     escaped=$(printf '%s\n' "$newrec" | sed 's/[\\&|]/\\&/g')
     if ! sed "${line}s|.*|${escaped}|" "$CATALOG" > "$TMPFILE"; then
         echo "Σφάλμα: αποτυχία εγγραφής στο προσωρινό αρχείο."
@@ -218,7 +218,7 @@ update_book() {
     echo "  Νέα τιμή:    $new"
 }
 
-# [4] show the whole catalog in columns, one screen at a time
+# [4] εμφάνιση όλου του καταλόγου σε στήλες, μία οθόνη τη φορά
 view_catalog() {
     local pager
 
@@ -229,8 +229,8 @@ view_catalog() {
         pager="more"
     fi
 
-    # awk adds a header and a row number and fills empty fields with "-",
-    # column lines the fields up, the pager stops at every screen
+    # η awk προσθέτει επικεφαλίδα και αριθμό γραμμής και γεμίζει τα κενά πεδία με "-",
+    # η column στοιχίζει τα πεδία, ο pager σταματά σε κάθε οθόνη
     awk -F';' -v OFS=';' -v header="$HEADER" '
         BEGIN { print "Α/Α", header }
         {
@@ -240,7 +240,7 @@ view_catalog() {
         }' "$CATALOG" | column -t -s ';' | $pager
 }
 
-# [5] write the working copy to a file
+# [5] αποθήκευση του αντιγράφου εργασίας σε αρχείο
 save_catalog() {
     local file answer count
 
@@ -269,9 +269,9 @@ save_catalog() {
     echo "Ο κατάλογος αποθηκεύτηκε στο '$file' ($count εγγραφές)."
 }
 
-# ---- main program ----
+# ---- κύριο πρόγραμμα ----
 
-# Ctrl+C or kill also go through the cleanup
+# και το Ctrl+C ή το kill περνούν από τον καθαρισμό
 trap 'echo; cleanup_and_exit 1' INT TERM HUP
 
 CATALOG=$(mktemp /tmp/books_catalog.XXXXXX)
@@ -295,7 +295,7 @@ while true; do
     echo "[4] Σελιδοποιημένη προβολή καταλόγου"
     echo "[5] Αποθήκευση καταλόγου σε αρχείο"
     echo "[6] Έξοδος"
-    # read fails at end of input (Ctrl+D), then we stop too
+    # η read αποτυγχάνει στο τέλος της εισόδου (Ctrl+D), τότε σταματάμε κι εμείς
     if ! read -r -p "Επιλογή: " choice; then
         echo
         cleanup_and_exit 0

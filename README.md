@@ -1,11 +1,31 @@
-# OS Project 1 (CEID, 2026-27)
+# Λειτουργικά Συστήματα, Project 1 (CEID, 2026-27)
 
-Operating Systems, Project 1.
+1η εργαστηριακή άσκηση του μαθήματος Λειτουργικά Συστήματα.
 
-| Part | Folder |
+| Άσκηση | Φάκελος |
 |---|---|
-| 1. Bash book catalog | `1_shell/` (`books.sh`, sample `books.csv`) |
-| 2. EV charging station in C (fork, shared memory, semaphores) | `2_semaphores/` (`make` to build) |
-| 3. Round Robin vs preemptive priority scheduling | `3_scheduling/askisi3_lysi.md` |
+| 1. Κατάλογος βιβλίων σε bash | `1_shell/` (`books.sh` και δείγμα `books.csv`) |
+| 2. Σταθμός φόρτισης σε C (fork, κοινόχρηστη μνήμη, σημαφόροι) | `2_semaphores/` |
+| 3. Round Robin και προτεραιότητα με προεκτόπιση | `3_scheduling/askisi3_lysi.md` |
 
-Explanation of the whole solution: `Project1_επεξήγηση.md` / `.pdf` (Greek), `Project1_explained.md` (English).
+## Πώς τρέχει
+
+Άσκηση 1:
+
+```bash
+cd 1_shell
+bash books.sh
+```
+
+Άσκηση 2:
+
+```bash
+cd 2_semaphores
+make
+./charging_station        # 3 θύρες, 8 οχήματα
+./charging_station 2 5    # M θύρες, N οχήματα
+```
+
+## Επεξήγηση
+
+Όλη η λύση εξηγείται βήμα προς βήμα στο `Project1_επεξήγηση.md` (και σε PDF: `Project1_επεξήγηση.pdf`), μαζί με τι μένει να γίνει, τι screenshots χρειάζεται η αναφορά και ερωτήσεις αυτοελέγχου. Το PDF ξαναφτιάχνεται με `python3 build_guide_pdf.py` μετά από αλλαγές στο `.md`.
