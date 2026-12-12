@@ -1,0 +1,2 @@
+../work/work1 5
+../work/work2 2
