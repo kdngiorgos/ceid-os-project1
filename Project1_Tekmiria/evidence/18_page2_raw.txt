@@ -1,0 +1,17 @@
+[K16    978-1-0000-0016-0  Fierce Horizon                                Julian Diaz       1972  Psychology        Reserved       57.81
+17    978-1-0000-0017-7  Broken Kingdom                                Zoe Sterling      1969  Economics         Borrowed       39.44
+18    978-1-0000-0018-4  Silver Horizon: Second Edition                Chloe Bennett     1964  Economics         Borrowed       55.66
+19    978-1-0000-0019-1  Broken Citadel                                Elena Bauer       2022  Classics          Available      36.47
+20    978-1-0000-0020-7  Lost Signals Vol. 2                           Liam Patel        2010  Psychology        Available      38.79
+21    978-1-0000-0021-4  Secret Patterns: Collected Essays             Tessa Sterling    1989  Mathematics       Reserved       45.57
+22    978-1-0000-0022-1  Fierce Kingdom                                Daniel Lindqvist  1981  History           Available      10.67
+23    978-1-0000-0023-8  Winter Citadel                                Owen Bauer        1950  Classics          Borrowed       12.77
+24    978-1-0000-0024-5  Lost Chronicles: Second Edition               Marcus Diaz       1980  Philosophy        Borrowed       21.39
+25    978-1-0000-0025-2  Emerald Bridges Vol. 7                        Owen Foster       1981  Biography         Borrowed       20.07
+26    978-1-0000-0026-9  Crimson Patterns                              Hannah Vance      2002  Biography         Borrowed       12.51
+27    978-1-0000-0027-6  Crimson Chronicles: Principles and Practice   Arthur Lindqvist  1981  History           Available      34.40
+28    978-1-0000-0028-3  Wild Odyssey                                  Julian Gomez      1981  Classics          Available      57.30
+29    978-1-0000-0029-0  Winter Algorithms                             Elena Keller      1951  Classics          Reserved       56.60
+30    978-1-0000-0030-6  Golden Patterns: Handbook                     Chloe Sterling    2001  Computer Science  Available      9.62
+31    978-1-0000-0031-3  Quiet Systems                                 Daniel Novak      2004  Psychology        Borrowed       36.51
+:[K

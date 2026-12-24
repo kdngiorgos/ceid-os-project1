@@ -1,0 +1,18 @@
+M=3, N=8: arrivals=8, wait messages=5, peak=3, completed=8, active=0, all invariants PASS
+M=1, N=4: arrivals=4, wait messages=3, peak=1, completed=4, active=0, all invariants PASS
+M=5, N=2: arrivals=2, wait messages=0, peak=2, completed=2, active=0, all invariants PASS
+$ ./charging_station 0 3
+Σφάλμα: πρέπει 1 <= M <= 64 και N >= 1 (ακέραιοι)
+exit=1
+$ ./charging_station 65 1
+Σφάλμα: πρέπει 1 <= M <= 64 και N >= 1 (ακέραιοι)
+exit=1
+$ ./charging_station 2 0
+Σφάλμα: πρέπει 1 <= M <= 64 και N >= 1 (ακέραιοι)
+exit=1
+$ ./charging_station 2x 5
+Σφάλμα: πρέπει 1 <= M <= 64 και N >= 1 (ακέραιοι)
+exit=1
+$ ./charging_station 2
+Χρήση: ./charging_station [M N]   (M θύρες, N οχήματα)
+exit=1

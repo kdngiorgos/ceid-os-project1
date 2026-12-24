@@ -1,0 +1,26 @@
+PASS: default load
+PASS: missing file
+PASS: normalized duplicate
+PASS: bad fields
+PASS: malformed ISBN file
+PASS: found
+PASS: search without hyphens
+PASS: missing ISBN
+PASS: invalid ISBN
+PASS: update numeric
+PASS: update name, escaped characters
+PASS: immutable ISBN
+PASS: field range
+PASS: delimiter
+PASS: price validation
+PASS: persisted special characters
+PASS: persisted price
+PASS: Space advances to different page in real less
+PASS: save new
+PASS: saved file verified: exactly 2 fields changed, 1000 rows
+PASS: decline overwrite
+PASS: accept overwrite
+PASS: save failure
+PASS: exit status 0
+PASS: temporary files cleaned
+PASS: original CSV unchanged
